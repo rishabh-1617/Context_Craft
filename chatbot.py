@@ -1,0 +1,1 @@
+print("ContextCraft is ready!")
