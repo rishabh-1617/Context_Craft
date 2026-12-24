@@ -1,26 +1,66 @@
-import os                       # reads environment variables
-from dotenv import load_dotenv  # loads values from the .env file
-from openai import OpenAI       # client library for the API
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
 
-# Step 1: Load the key, URL and model name from .env
+
+# STEP 1: Load environment variables
 load_dotenv()
 
-# Step 2: Create the client (our connection to the LLM provider)
+
+# STEP 2: Create the Grok API client
 client = OpenAI(
-    api_key=os.getenv("LLM_API_KEY"),    # secret key, never hardcode it
-    base_url=os.getenv("LLM_BASE_URL"),  # which provider to call
+    api_key=os.getenv("LLM_API_KEY"),
+    base_url=os.getenv("LLM_BASE_URL"),
 )
 
-# Step 3: Send a request to the model
-response = client.chat.completions.create(
-    model=os.getenv("LLM_MODEL"),
-    messages=[
-        # "system" sets how the bot should behave
-        {"role": "system", "content": "You are a helpful tutor."},
-        # "user" is the question we are asking
-        {"role": "user", "content": "What is an LLM? Answer in two lines."},
-    ],
-)
 
-# Step 4: Print only the reply text from the response
-print(response.choices[0].message.content)
+# STEP 3: Initialize conversation
+messages = [
+    {
+        "role": "system",
+        "content": "You are a helpful AI assistant. Answer clearly and accurately."
+    }
+]
+
+
+# STEP 4: Create the conversational loop
+print("\nWelcome to ContextCraft!")
+print("Type 'exit' to end the conversation.\n")
+
+while True:
+
+    # Get input from user
+    user_input = input("You: ").strip()
+
+    # Check whether user wants to exit
+    if user_input.lower() in ["exit", "quit", "bye"]:
+        print("\nContextCraft: Goodbye! Have a great day.")
+        break
+
+    # Ignore empty messages
+    if not user_input:
+        continue
+
+    # Add user message to conversation
+    messages.append({
+        "role": "user",
+        "content": user_input
+    })
+
+    # Send conversation history to Grok
+    response = client.chat.completions.create(
+        model=os.getenv("LLM_MODEL"),
+        messages=messages
+    )
+
+    # Extract the assistant response
+    assistant_reply = response.choices[0].message.content
+
+    # Display the response
+    print(f"\nContextCraft: {assistant_reply}\n")
+
+    # Save assistant response in conversation history
+    messages.append({
+        "role": "assistant",
+        "content": assistant_reply
+    })
