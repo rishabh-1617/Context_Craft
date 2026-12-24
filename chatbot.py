@@ -37,6 +37,20 @@ while True:
         print("\nContextCraft: Goodbye! Have a great day.")
         break
 
+    # Display conversation history
+    if user_input.lower() == "/history":
+        print("\n--- Conversation History ---\n")
+
+        for message in messages:
+            if message["role"] == "system":
+                continue
+
+            print(f'{message["role"].upper()}: {message["content"]}')
+
+        print()
+
+        continue
+
     # Ignore empty messages
     if not user_input:
         continue
