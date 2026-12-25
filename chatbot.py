@@ -22,6 +22,25 @@ messages = [
     }
 ]
 
+# Short-term memory configuration
+MAX_HISTORY_MESSAGES = 10
+
+def manage_memory(messages):
+    """
+    Maintain a limited conversation history.
+
+    Always preserves the system message
+    and retains the latest conversational messages.
+    """
+
+    system_message = messages[0]
+
+    recent_messages = messages[1:]
+
+    if len(recent_messages) > MAX_HISTORY_MESSAGES:
+        recent_messages = recent_messages[-MAX_HISTORY_MESSAGES:]
+
+    return [system_message] + recent_messages
 
 # STEP 4: Create the conversational loop
 print("\nWelcome to ContextCraft!")
@@ -78,3 +97,6 @@ while True:
         "role": "assistant",
         "content": assistant_reply
     })
+
+    # Manage short-term conversation memory
+    messages = manage_memory(messages)
