@@ -2,13 +2,14 @@ import os
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# Import memory functions from our memory module
+# Import memory functions
 from chatbot.memory import (
     initialize_database,
     generate_session_id,
     create_conversation,
     save_message,
-    get_conversation_history
+    get_conversation_history,
+    get_all_conversations
 )
 
 
@@ -43,32 +44,118 @@ def manage_memory(messages):
     return messages
 
 
+# Create a new conversation session
+def start_new_conversation():
+
+    session_id = generate_session_id()
+
+    create_conversation(session_id)
+
+    print("\nNew conversation started!")
+
+    print(f"Session ID: {session_id}\n")
+
+    return session_id
+
+
+# Display available conversations
+def display_conversations():
+
+    conversations = get_all_conversations()
+
+    if not conversations:
+
+        print("\nNo previous conversations found.")
+
+        return []
+
+    print("\n--- Previous Conversations ---\n")
+
+    for index, conversation in enumerate(conversations, start=1):
+
+        session_id, created_at = conversation
+
+        print(f"{index}. Session: {session_id}")
+
+        print(f"   Created: {created_at}\n")
+
+    return conversations
+
+
+# Let the user select a conversation
+def select_conversation():
+
+    conversations = display_conversations()
+
+    print("Options:")
+    print("[N] Start a new conversation")
+    print("[R] Resume a previous conversation")
+
+    choice = input("\nYour choice: ").strip().lower()
+
+    # Start a new conversation
+    if choice == "n":
+
+        return start_new_conversation()
+
+    # Resume an existing conversation
+    elif choice == "r":
+
+        if not conversations:
+
+            print("\nNo conversations available to resume.")
+
+            return start_new_conversation()
+
+        while True:
+
+            selection = input(
+                "\nEnter conversation number: "
+            ).strip()
+
+            if selection.isdigit():
+
+                number = int(selection)
+
+                if 1 <= number <= len(conversations):
+
+                    session_id = conversations[number - 1][0]
+
+                    print("\nPrevious conversation resumed!")
+
+                    print(f"Session ID: {session_id}\n")
+
+                    return session_id
+
+            print("Invalid selection. Please try again.")
+
+    else:
+
+        print("\nInvalid choice. Starting a new conversation.")
+
+        return start_new_conversation()
+
+
 # Initialize database
 initialize_database()
 
 
-# Create a new conversation session
-session_id = generate_session_id()
-
-create_conversation(session_id)
+# Select or create a conversation
+session_id = select_conversation()
 
 
-# Welcome message
-print("\nWelcome to ContextCraft!")
+# Display welcome message
+print("\nContextCraft is ready!")
 
-print("Your new conversation has started.")
-
-print(f"Session ID: {session_id}")
-
-print("Type '/history' to view conversation history.")
-
-print("Type 'exit' to end the conversation.\n")
+print("Commands:")
+print("/history - View conversation history")
+print("/new     - Start a new conversation")
+print("exit     - Close ContextCraft\n")
 
 
 # Main conversational loop
 while True:
 
-    # Get user input
     user_input = input("You: ").strip()
 
 
@@ -85,7 +172,7 @@ while True:
         continue
 
 
-    # Display complete conversation history
+    # Display conversation history
     if user_input.lower() == "/history":
 
         history = get_conversation_history(session_id)
@@ -103,7 +190,15 @@ while True:
         continue
 
 
-    # Save the user's message in SQLite
+    # Start another conversation without closing the application
+    if user_input.lower() == "/new":
+
+        session_id = start_new_conversation()
+
+        continue
+
+
+    # Save the user's message
     save_message(
         session_id,
         "user",
@@ -115,36 +210,35 @@ while True:
     conversation_history = get_conversation_history(session_id)
 
 
-    # Apply short-term memory management
+    # Select recent messages for Groq
     recent_messages = manage_memory(conversation_history)
 
 
-    # Construct messages for Groq
+    # Construct messages for the API
     messages = [SYSTEM_MESSAGE] + recent_messages
 
 
     try:
 
-        # Send messages to Groq
+        # Send conversation to Groq
         response = client.chat.completions.create(
             model=os.getenv("LLM_MODEL"),
             messages=messages
         )
 
 
-        # Extract AI response
+        # Extract assistant response
         assistant_reply = response.choices[0].message.content
 
 
-        # Handle an empty response
         if assistant_reply is None:
 
-            print("\nContextCraft: The model returned an empty response.\n")
+            print("\nContextCraft: Empty response received.\n")
 
             continue
 
 
-        # Save assistant response in SQLite
+        # Save assistant response
         save_message(
             session_id,
             "assistant",
@@ -152,7 +246,7 @@ while True:
         )
 
 
-        # Display response
+        # Display assistant response
         print(f"\nContextCraft: {assistant_reply}\n")
 
 

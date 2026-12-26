@@ -20,6 +20,11 @@ It is being developed as a hands-on AI Engineering learning project, focusing on
 - Automatic saving of user and assistant messages.
 - Conversation history retrieval.
 - Short-term conversation context management.
+- Session management for multiple conversations.
+- Ability to start new conversations.
+- Ability to resume previously saved conversations.
+- Conversation selection at application startup.
+- Separate conversation histories for individual sessions.
 
 ## 🛠️ Tech Stack
 
@@ -95,12 +100,13 @@ python chatbot.py
 
 ## 💬 Available Commands
 
+## Available Commands
+
 | Command | Description |
 |---|---|
-| `/history` | Display conversation history |
-| `exit` | Exit the chatbot |
-| `quit` | Exit the chatbot |
-| `bye` | Exit the chatbot |
+| /history | Display current conversation history |
+| /new | Start a new conversation |
+| exit | Exit the application |
 
 ## 📚 Learning Objectives
 

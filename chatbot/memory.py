@@ -141,6 +141,22 @@ def get_all_conversations():
 
         return cursor.fetchall()
 
+# Retrieve information about one conversation
+def get_conversation_details(session_id):
+
+    with get_connection() as connection:
+
+        cursor = connection.execute(
+            """
+            SELECT session_id, created_at
+            FROM conversations
+            WHERE session_id = ?
+            """,
+            (session_id,)
+        )
+
+        return cursor.fetchone()
+
 
 # Run database tests when executing this file directly
 if __name__ == "__main__":
