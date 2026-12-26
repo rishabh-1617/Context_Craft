@@ -14,16 +14,17 @@ It is being developed as a hands-on AI Engineering learning project, focusing on
 - System prompt configuration.
 - Conversation history management.
 - Exit commands.
-- Conversation history inspection using `/history`.
+- Groq API integration using the OpenAI-compatible Python SDK.
 - SQLite-based persistent conversation storage.
 - Unique session IDs for individual conversations.
-- Saving and retrieving user and assistant messages.
-- Relational database structure for conversations and messages.
+- Automatic saving of user and assistant messages.
+- Conversation history retrieval.
+- Short-term conversation context management.
 
 ## 🛠️ Tech Stack
 
 - Python
-- xAI Grok API
+- Grok API
 - OpenAI Python SDK
 - python-dotenv
 - Git and GitHub
